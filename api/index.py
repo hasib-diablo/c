@@ -33,7 +33,8 @@ def request_api(url, params, timeout=20):
 @app.route("/")
 def home():
     return jsonify({
-        "name": "FREE FIRE BANCHECK API",
+        "name": "FF ACCOUNT BAN CHECK API",
+        "developer": "HASIB",
         "status": "ONLINE",
         "endpoint": "/checkbanned?id=PLAYER_UID"
     })
@@ -53,8 +54,14 @@ def check_banned():
     if ban_status == "SUCCESS":
         info = ban_data.get("data", {})
         if isinstance(info, dict) and "is_banned" in info:
-            banned = bool(info["is_banned"])
-            period = info.get("period", 0)
+            raw_banned = info["is_banned"]
+            if isinstance(raw_banned, bool):
+                banned = raw_banned
+            elif raw_banned in (0, 1, "0", "1"):
+                banned = raw_banned in (1, "1")
+            elif isinstance(raw_banned, str) and raw_banned.strip().lower() in ("true", "false"):
+                banned = raw_banned.strip().lower() == "true"
+            period = info.get("period")
 
     profile_data, profile_status = request_api(
         REGION_URL, {"uid": uid}, 40
